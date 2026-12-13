@@ -14,6 +14,7 @@ import "./components/pairing-tab.js";
 import "./components/spot-picker.js";
 import "./components/toast-stack.js";
 import "./components/wine-row.js";
+import "./components/wine-type-tab.js";
 import { EMPTY_FILTERS } from "./logic/filters.js";
 import { getLanguage, setLanguage, t } from "./logic/i18n.js";
 import { rankTonight } from "./logic/ranking.js";
@@ -23,7 +24,9 @@ import { weatherSuggestion } from "./logic/weather.js";
 import { themeStyles, tokenStyles } from "./styles/theme.js";
 
 const DEFAULT_TABS = ["now", "pairing", "cellar"];
-const TAB_ALIASES = { windows: "cellar" }; // old name of the cellar tab
+const TYPE_TABS = { red: [1], white: [2] };
+const ALL_TABS = [...DEFAULT_TABS, ...Object.keys(TYPE_TABS)];
+const TAB_ALIASES = { windows: "cellar", rouge: "red", blanc: "white" };
 const DEFAULT_NOW_LIMIT = 5;
 const UNDO_MS = 8000;
 const ERROR_TOAST_MS = 8000;
@@ -97,7 +100,7 @@ export class VivinoCellarCard extends LitElement {
   _parseConfig(config) {
     const tabs = (Array.isArray(config.tabs) && config.tabs.length ? config.tabs : DEFAULT_TABS)
       .map((tab) => TAB_ALIASES[tab] || tab)
-      .filter((tab) => DEFAULT_TABS.includes(tab));
+      .filter((tab) => ALL_TABS.includes(tab));
     return {
       ...config,
       tabs: tabs.length ? tabs : DEFAULT_TABS,
@@ -521,6 +524,9 @@ export class VivinoCellarCard extends LitElement {
         .query=${this._query}
         .expanded=${this._expanded}
       ></vc-cellar-tab>`;
+    }
+    if (this._tab === "red" || this._tab === "white") {
+      return html`<vc-wine-type-tab .wines=${wines} .typeIds=${TYPE_TABS[this._tab]}></vc-wine-type-tab>`;
     }
     return html`<vc-pairing-tab
       .wines=${wines}

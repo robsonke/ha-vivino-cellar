@@ -13,7 +13,9 @@
   "tabs": {
     "now": "Drink now",
     "pairing": "Food pairing",
-    "cellar": "Cellar"
+    "cellar": "Cellar",
+    "red": "Red",
+    "white": "White"
   },
   "common": {
     "bottles": { "one": "{count} bottle", "other": "{count} bottles" },
@@ -104,6 +106,7 @@
     "search_placeholder": "Search wine, winery, region or grape…",
     "clear_filters": "Clear filters",
     "no_results": "No wines match these filters.",
+    "empty": "No wines in the cellar.",
     "filter": {
       "all_types": "All types",
       "all_countries": "All countries",

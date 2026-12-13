@@ -13,7 +13,9 @@
   "tabs": {
     "now": "Nu drinken",
     "pairing": "Wijn & Spijs",
-    "cellar": "Kelder"
+    "cellar": "Kelder",
+    "red": "Rood",
+    "white": "Wit"
   },
   "common": {
     "bottles": { "one": "{count} fles", "other": "{count} flessen" },
@@ -104,6 +106,7 @@
     "search_placeholder": "Zoek op wijn, wijnhuis, regio of druif…",
     "clear_filters": "Wis filters",
     "no_results": "Geen wijnen voor deze filters.",
+    "empty": "Geen wijnen in de kelder.",
     "filter": {
       "all_types": "Alle soorten",
       "all_countries": "Alle landen",

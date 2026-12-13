@@ -155,11 +155,13 @@ type: custom:vivino-cellar-card
 type: custom:vivino-cellar-card
 title: Mijn Wijnkelder
 now_limit: 8
-default_tab: now    # Options: "now", "pairing" or "cellar"
+default_tab: now    # Options: "now", "pairing", "cellar", "red" or "white"
 tabs:
   - now
   - pairing
   - cellar
+  - red           # optional: red wines without filters
+  - white         # optional: white wines without filters
 ```
 
 ### Configuration Parameters
@@ -169,8 +171,8 @@ tabs:
 | `type` | string | **Required** | Must be `custom:vivino-cellar-card` |
 | `title` | string | Integration name | Header title. Overrides the integration's name for this card only |
 | `now_limit` | number | Integration setting (5) | Wines on the **Nu drinken** tab, for this card only |
-| `default_tab` | string | `"now"` | Initial tab to open (`"now"`, `"pairing"` or `"cellar"`) |
-| `tabs` | list | `["now", "pairing", "cellar"]` | Which tabs to display. The old name `windows` still works and opens **Kelder** |
+| `default_tab` | string | `"now"` | Initial tab to open (`"now"`, `"pairing"`, `"cellar"`, `"red"` or `"white"`) |
+| `tabs` | list | `["now", "pairing", "cellar"]` | Which tabs to display. Add `red` or `white` for a type-only list without filters. The old name `windows` still works and opens **Kelder** |
 
 ### Tabs
 
@@ -185,6 +187,7 @@ tabs:
   When Vivino has no body score, the grape decides (Cabernet, Syrah, Nebbiolo… count as full; Pinot Noir, Gamay… as light). With a weather entity set in Configure, the card suggests Verfrissend from 24 °C and Winteravond at 8 °C or below.
 - **Wijn & Spijs**: food pairing from Vivino food categories, or free text via your AI task.
 - **Kelder**: every wine in the cellar. Filter by drinking-window status (tap a pill), type, country, region, grape and number of bottles, and search by name, winery, region or grape. Sort by drinking window (grouped), drink-by year, rating, vintage, bottle count or name. Each filter's counts follow the other filters.
+- **Rood** / **Wit**: every red or white wine without search, filters or status group headers. Each row still shows the drinking-window status. Add `red` and/or `white` to `tabs`.
 
 ---
 

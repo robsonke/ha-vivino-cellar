@@ -568,7 +568,9 @@ var en_default = {
   tabs: {
     now: "Drink now",
     pairing: "Food pairing",
-    cellar: "Cellar"
+    cellar: "Cellar",
+    red: "Red",
+    white: "White"
   },
   common: {
     bottles: { one: "{count} bottle", other: "{count} bottles" },
@@ -659,6 +661,7 @@ var en_default = {
     search_placeholder: "Search wine, winery, region or grape\u2026",
     clear_filters: "Clear filters",
     no_results: "No wines match these filters.",
+    empty: "No wines in the cellar.",
     filter: {
       all_types: "All types",
       all_countries: "All countries",
@@ -741,7 +744,9 @@ var nl_default = {
   tabs: {
     now: "Nu drinken",
     pairing: "Wijn & Spijs",
-    cellar: "Kelder"
+    cellar: "Kelder",
+    red: "Rood",
+    white: "Wit"
   },
   common: {
     bottles: { one: "{count} fles", other: "{count} flessen" },
@@ -832,6 +837,7 @@ var nl_default = {
     search_placeholder: "Zoek op wijn, wijnhuis, regio of druif\u2026",
     clear_filters: "Wis filters",
     no_results: "Geen wijnen voor deze filters.",
+    empty: "Geen wijnen in de kelder.",
     filter: {
       all_types: "Alle soorten",
       all_countries: "Alle landen",
@@ -2497,6 +2503,57 @@ __publicField(VcToastStack, "styles", [
 ]);
 if (!customElements.get("vc-toast-stack")) customElements.define("vc-toast-stack", VcToastStack);
 
+// custom_components/vivino_cellar/frontend/src/components/wine-type-tab.js
+var STATUS_RANK = new Map(STATUS_ORDER.map((status, index) => [status, index]));
+var VcWineTypeTab = class extends i4 {
+  constructor() {
+    super();
+    this.wines = [];
+    this.typeIds = [];
+    this._language = new LanguageController(this);
+  }
+  get _filtered() {
+    const ids = new Set(this.typeIds || []);
+    return (this.wines || []).filter((w2) => ids.has(w2.type_id) && (w2.bottles || []).length).sort(
+      (a3, b3) => (STATUS_RANK.get(a3.window_status || "unknown") ?? STATUS_ORDER.length) - (STATUS_RANK.get(b3.window_status || "unknown") ?? STATUS_ORDER.length) || (a3.name || "").localeCompare(b3.name || "")
+    );
+  }
+  _row(w2) {
+    return b2`<vc-wine-row .wine=${w2} .lines=${cellarLines(w2)} data-id=${vintageId(w2)}></vc-wine-row>`;
+  }
+  render() {
+    const wines = this._filtered;
+    const bottles = wines.reduce((n4, w2) => n4 + w2.bottles.length, 0);
+    return b2`
+      <div class="result">
+        <span>${t3("common.wines", { count: wines.length })} · ${t3("common.bottles", { count: bottles })}</span>
+      </div>
+      ${wines.length ? b2`<div class="list">${wines.map((w2) => this._row(w2))}</div>` : b2`<div class="empty">${t3("cellar.empty")}</div>`}
+    `;
+  }
+};
+__publicField(VcWineTypeTab, "properties", {
+  wines: { attribute: false },
+  typeIds: { attribute: false }
+});
+__publicField(VcWineTypeTab, "styles", [
+  themeStyles,
+  i`
+      :host { display: flex; flex-direction: column; gap: 12px; }
+      .result {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 13px;
+        color: var(--vc-muted);
+      }
+      .list { display: flex; flex-direction: column; gap: 8px; }
+    `
+]);
+if (!customElements.get("vc-wine-type-tab")) {
+  customElements.define("vc-wine-type-tab", VcWineTypeTab);
+}
+
 // custom_components/vivino_cellar/frontend/src/logic/weather.js
 var WARM_C = 24;
 var COLD_C = 8;
@@ -2515,7 +2572,9 @@ function weatherSuggestion(hass, entityId) {
 
 // custom_components/vivino_cellar/frontend/src/vivino-cellar-card.js
 var DEFAULT_TABS = ["now", "pairing", "cellar"];
-var TAB_ALIASES = { windows: "cellar" };
+var TYPE_TABS = { red: [1], white: [2] };
+var ALL_TABS = [...DEFAULT_TABS, ...Object.keys(TYPE_TABS)];
+var TAB_ALIASES = { windows: "cellar", rouge: "red", blanc: "white" };
 var DEFAULT_NOW_LIMIT = 5;
 var UNDO_MS = 8e3;
 var ERROR_TOAST_MS = 8e3;
@@ -2558,7 +2617,7 @@ var VivinoCellarCard = class extends i4 {
     this._tab = this._config.tabs.includes(this._config.default_tab) ? this._config.default_tab : this._config.tabs[0];
   }
   _parseConfig(config) {
-    const tabs = (Array.isArray(config.tabs) && config.tabs.length ? config.tabs : DEFAULT_TABS).map((tab) => TAB_ALIASES[tab] || tab).filter((tab) => DEFAULT_TABS.includes(tab));
+    const tabs = (Array.isArray(config.tabs) && config.tabs.length ? config.tabs : DEFAULT_TABS).map((tab) => TAB_ALIASES[tab] || tab).filter((tab) => ALL_TABS.includes(tab));
     return {
       ...config,
       tabs: tabs.length ? tabs : DEFAULT_TABS,
@@ -2931,6 +2990,9 @@ var VivinoCellarCard = class extends i4 {
         .query=${this._query}
         .expanded=${this._expanded}
       ></vc-cellar-tab>`;
+    }
+    if (this._tab === "red" || this._tab === "white") {
+      return b2`<vc-wine-type-tab .wines=${wines} .typeIds=${TYPE_TABS[this._tab]}></vc-wine-type-tab>`;
     }
     return b2`<vc-pairing-tab
       .wines=${wines}
